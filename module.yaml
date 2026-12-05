@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
+schemaVersion: 1
+id: bootscope
+name: BootScope
+summary: Early-boot SurfaceFlinger HUD, full-chain bootloader/init/PSI profiler, and KernelSU WebUI for Android boot diagnostics.
+description: README.md
+license: GPL-3.0-only
+homepage: https://github.com/Linoleic/BootScope
+support: https://github.com/Linoleic/BootScope/issues
+tags:
+  - diagnostics
+  - profiler
+  - telemetry
+  - boot
+  - webui
+  - developer-tools
+metamodule: false
+kind: module
+authors:
+  - name: Linoleic
+    url: https://github.com/Linoleic
+starsRepository: Linoleic/BootScope
+compatibility:
+  androidMinApi: 33
+  architectures:
+    - arm64-v8a
+release:
+  assetPattern: "bootscope-v*.zip"

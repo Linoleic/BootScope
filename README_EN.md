@@ -9,6 +9,8 @@ BootScope is an early-boot on-screen HUD, full-chain boot profiler, and KernelSU
 
 The on-device runtime ships as a single static-libstdc++ `C++17` binary (`bootscope`) paired with a Preact WebUI. It leaves `/system` and stock `bootanimation` untouched, collects diagnostics inside one zero-fork native process, and can have its visual overlay disabled or cleanly uninstalled at any time.
 
+> **Requirements & Uninstall Behavior**: Supports **`arm64-v8a` / Android 13+ (API 33+)** only. The `on late-fs` early-boot HUD requires **KernelSU / SukiSU-Ultra** `initrc` support (Magisk / APatch support background collection and `late_native` fallback only). Uninstalling removes `/metadata/vold/ksu/bootscope*` on reboot while preserving `/data/adb/bootscope/` (run archives & `rules.conf`) by default; run `rm -rf /data/adb/bootscope` for a complete wipe.
+
 ![BootScope HUD Demo](docs/assets/bootscope-hud-demo.gif)
 
 ## Capabilities

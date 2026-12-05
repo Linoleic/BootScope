@@ -1,5 +1,6 @@
 """Validate release inputs and packages; keep Release notes identical to CHANGELOG."""
 import argparse
+import fnmatch
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -36,6 +37,97 @@ def release_notes(changelog: str, version: str) -> str:
     return section.rstrip() + '\n'
 
 
+def _strip_yaml_scalar(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+        return value[1:-1]
+    return value
+
+
+def parse_module_yaml(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    section = ''
+    for raw_line in text.splitlines():
+        if not raw_line.strip() or raw_line.lstrip().startswith('#'):
+            continue
+        indent = len(raw_line) - len(raw_line.lstrip(' '))
+        stripped = raw_line.strip()
+        if indent == 0:
+            section = ''
+            if ':' in stripped:
+                key, val = stripped.split(':', 1)
+                key = key.strip()
+                val = _strip_yaml_scalar(val)
+                if val:
+                    fields[key] = val
+                else:
+                    section = key
+        elif indent > 0 and section and not stripped.startswith('-') and ':' in stripped:
+            subkey, subval = stripped.split(':', 1)
+            val = _strip_yaml_scalar(subval)
+            if val:
+                fields[f'{section}.{subkey.strip()}'] = val
+    return fields
+
+
+def validate_module_yaml(root: Path, prop: dict[str, str]) -> dict[str, str]:
+    manifest_path = root / 'module.yaml'
+    if not manifest_path.is_file():
+        raise ValueError('Missing module.yaml')
+    raw = manifest_path.read_bytes()
+    if b'\r\n' in raw:
+        raise ValueError('module.yaml must use LF line endings')
+    manifest = parse_module_yaml(raw.decode('utf-8'))
+
+    if manifest.get('schemaVersion') != '1':
+        raise ValueError('module.yaml must set schemaVersion: 1')
+
+    mod_id = manifest.get('id', '')
+    if not mod_id or mod_id != prop.get('id', ''):
+        raise ValueError('module.yaml id mismatch with module.prop')
+    if not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9._-]{1,63}', mod_id):
+        raise ValueError(f'Invalid module id: {mod_id}')
+    lower_id = mod_id.casefold()
+    reserved = {'ksu', 'kernelsu', 'magisk', 'apatch', 'test', 'example', 'module'}
+    forbidden_ext = ('.json', '.html', '.htm', '.md', '.xml', '.txt')
+    if (
+        lower_id in reserved
+        or lower_id.startswith(('org.kernelsu.', 'me.weishu.'))
+        or lower_id.endswith(forbidden_ext)
+    ):
+        raise ValueError(f'Reserved or forbidden module id: {mod_id}')
+
+    name = manifest.get('name', '')
+    if not name or name != prop.get('name', '') or len(name) > 100:
+        raise ValueError('module.yaml name mismatch with module.prop')
+
+    summary = manifest.get('summary', '')
+    if not summary or len(summary) > 500:
+        raise ValueError('module.yaml summary must be 1..500 characters')
+
+    desc_rel = manifest.get('description', '')
+    if not desc_rel or len(desc_rel) > 256:
+        raise ValueError('module.yaml description path is required')
+    root_resolved = root.resolve()
+    desc_path = (root_resolved / desc_rel).resolve()
+    if not desc_path.is_relative_to(root_resolved) or not desc_path.is_file() or desc_path.stat().st_size == 0:
+        raise ValueError(f'module.yaml description file missing or empty: {desc_rel}')
+
+    for url_key in ('homepage', 'support'):
+        url_val = manifest.get(url_key, '')
+        if url_val and not url_val.startswith('https://'):
+            raise ValueError(f'module.yaml {url_key} must use https://')
+
+    asset_pattern = manifest.get('release.assetPattern', '')
+    if asset_pattern:
+        if '/' in asset_pattern or '\\' in asset_pattern:
+            raise ValueError('module.yaml release.assetPattern must be a filename pattern')
+        sample_zip = f"bootscope-{prop.get('version', 'v0.0.0')}-r1.zip"
+        if not fnmatch.fnmatchcase(sample_zip, asset_pattern):
+            raise ValueError(f'release.assetPattern {asset_pattern!r} does not match {sample_zip}')
+    return manifest
+
+
 def prepare(root: Path, tag: str, output: Path) -> dict[str, str]:
     prop = properties((root / 'module/module.prop').read_text(encoding='utf-8'))
     version = prop.get('version', '')
@@ -44,6 +136,7 @@ def prepare(root: Path, tag: str, output: Path) -> dict[str, str]:
         raise ValueError('Invalid module version or versionCode')
     if prop.get('author') != 'Linoleic' or not prop.get('updateJson'):
         raise ValueError('module.prop must define author=Linoleic and updateJson')
+    validate_module_yaml(root, prop)
 
     upd = json.loads((root / 'update.json').read_text(encoding='utf-8'))
     if upd.get('version') != version or str(upd.get('versionCode')) != version_code:
@@ -87,6 +180,11 @@ def verify_package(package: Path, prop: dict[str, str], revision: str, tag: str 
             raise ValueError('Package version mismatch or dirty build')
         if package.name != f"bootscope-{packed_ver}.zip":
             raise ValueError(f"Unexpected package filename {package.name}; expected bootscope-{packed_ver}.zip")
+        if root is not None:
+            manifest = validate_module_yaml(root, prop)
+            asset_pattern = manifest.get('release.assetPattern', '')
+            if asset_pattern and not fnmatch.fnmatchcase(package.name, asset_pattern):
+                raise ValueError(f'Package {package.name} does not match release.assetPattern {asset_pattern}')
         if tag and root is not None:
             upd = json.loads((root / 'update.json').read_text(encoding='utf-8'))
             if not str(upd.get('zipUrl', '')).endswith(f'/{package.name}'):

@@ -67,3 +67,12 @@ python analyze_probe.py results/bootA/samples.txt --compare results/bootB/sample
 - [.github/workflows/build.yml](.github/workflows/build.yml): Runs on `ubuntu-24.04` with `contents: read` permissions and SHA-pinned external actions; validates release metadata, compiles & packages `build_module.py`, executes `unittest`, runs `tools/ci_release.py` (rejecting dirty `-local` builds), and verifies an untouched source tree (`git status --porcelain`).
 - [.github/workflows/release.yml](.github/workflows/release.yml): Triggered when pushing `v*` tags matching `module/module.prop`, `update.json`, and `CHANGELOG.md`. After `build.yml` succeeds, verifies inputs again and publishes the exact `CHANGELOG.md` section as a GitHub Release without overwriting existing releases.
 - Passing CI verifies build reproducibility and package integrity; always perform on-device boot verification before tagging a public release.
+
+### KernelSU Modules Registry Submission
+
+The repository root includes a schema-compliant [module.yaml](module.yaml) verified by `tools/ci_release.py`. When listing or updating on `modules.kernelsu.org`:
+
+1. Enable **Settings → General → Releases → Enable release immutability** in GitHub (releases published before enabling immutability are ignored).
+2. Install the read-only **KernelSU Modules GitHub App** on the repository.
+3. Run **Precheck** under **My repositories** in the KernelSU Developer Portal (`modules.kernelsu.org`).
+4. Increment `versionCode` in [module/module.prop](module/module.prop), update [update.json](update.json) and [CHANGELOG.md](CHANGELOG.md), push a `v*` tag so the immutable Release carries a single module `.zip`, and submit for initial maintainer review.

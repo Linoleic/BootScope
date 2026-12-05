@@ -567,7 +567,7 @@ class PackagingAndModuleTests(unittest.TestCase):
         self.assertIn('Version 3', license_text)
         for doc in (
             'README.md', 'README_EN.md', 'BUILD.md', 'BUILD_EN.md',
-            'CHANGELOG.md', 'update.json', 'tools/ci_release.py',
+            'CHANGELOG.md', 'update.json', 'module.yaml', 'tools/ci_release.py',
             'docs/ARCHITECTURE.md', 'docs/ARCHITECTURE_EN.md',
             '.github/workflows/build.yml', '.github/workflows/release.yml',
         ):
@@ -602,6 +602,13 @@ class PackagingAndModuleTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('ci_release', ROOT / 'tools' / 'ci_release.py')
         ci_release = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(ci_release)
+        manifest = ci_release.validate_module_yaml(ROOT, props)
+        self.assertEqual(manifest['schemaVersion'], '1')
+        self.assertEqual(manifest['id'], props['id'])
+        self.assertEqual(manifest['name'], props['name'])
+        self.assertEqual(manifest['description'], 'README.md')
+        with self.assertRaises(ValueError):
+            ci_release.validate_module_yaml(ROOT, {**props, 'id': 'other_id'})
         with tempfile.TemporaryDirectory() as tmp:
             notes_out = Path(tmp) / 'release-notes.md'
             ci_release.prepare(ROOT, props['version'], notes_out)

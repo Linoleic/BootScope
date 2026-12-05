@@ -69,3 +69,12 @@ python analyze_probe.py results/bootA/samples.txt --compare results/bootB/sample
 - [.github/workflows/build.yml](.github/workflows/build.yml)：在 `ubuntu-24.04` 上运行；推送 `main`、发起 PR、手动运行或被 Release 工作流调用时执行元数据验证、完整 `python3 build_module.py`、全部 `unittest`、ZIP 体检（禁止脏构建 `-local` 与工作树修改），并锁定所有外部 Action 的完整 Commit SHA。
 - [.github/workflows/release.yml](.github/workflows/release.yml)：推送 `v*` 标签且与 [module/module.prop](module/module.prop)、[update.json](update.json) 及 [CHANGELOG.md](CHANGELOG.md) 严格一致时触发；待构建校验通过后提取 `CHANGELOG.md` 对应章节原文，以草稿创建并公开发布 GitHub Release（拒绝覆盖已有 Release）。
 - Actions 构建通过仅代表源码与包结构完整，正式公开版本仍需在实机上验证早期 HUD、WebUI 展示与升级行为。
+
+### KernelSU 模块仓库提交流程
+
+仓库根目录已维护符合 `modules.kernelsu.org` 规范的 [module.yaml](module.yaml)（并纳入 `tools/ci_release.py` 自动校验）。提交或同步新版本时请确认：
+
+1. GitHub 仓库 **Settings → General → Releases** 已勾选 **Enable release immutability**（开启前的旧 Release 不会被仓库索引）。
+2. 已为本仓库安装只读的 **KernelSU Modules GitHub App**。
+3. 登录 KernelSU Developer Portal（`modules.kernelsu.org`），在 **My repositories** 运行 **Precheck** 确认无误。
+4. 在 [module/module.prop](module/module.prop) 中严格递增 `versionCode`，更新 [update.json](update.json) 与 [CHANGELOG.md](CHANGELOG.md) 并推送新 `v*` tag 发布包含单一 `.zip` 的不可变 Release，首次提交在 Portal 等待审核通过即可。

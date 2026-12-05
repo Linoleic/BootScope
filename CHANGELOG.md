@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 在仓库根目录新增符合 `modules.kernelsu.org` 规范的 `module.yaml` 清单，并在 `tools/ci_release.py` 与单元测试中加入校验。
+
+### 变更
+
+- 在中英文 `README` 显著位置补充 `arm64-v8a` / `KernelSU initrc` 运行前提与卸载保留 `/data/adb/bootscope/` 说明，并在 `BUILD` 文档记录模块仓库提交流程。
+
 ## [v0.5.0]
 
 ### 新增

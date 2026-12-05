@@ -9,6 +9,8 @@
 
 全模块以单一静态链接 `C++17` 原生二进制（`bootscope`）配合 Preact WebUI 构成：不改动系统分区，不替换原版 `bootanimation`，通过零 `fork` 原生采集与低开销早期渲染完成观测，并支持安全禁用显示或完整卸载。
 
+> **运行前提与卸载说明**：仅支持 **`arm64-v8a` / Android 13+（API 33+）**；`on late-fs` 早期屏幕 HUD 依赖 **KernelSU / SukiSU-Ultra** 的 `initrc` 注入机制（Magisk / APatch 仅支持后台采集与 `late_native` 回退显示）。卸载并重启后会自动清除 `/metadata/vold/ksu/bootscope*`，但默认保留 `/data/adb/bootscope/` 下的历史采样与规则配置（如需彻底清空请手动执行 `rm -rf /data/adb/bootscope`）。
+
 ![BootScope HUD Demo](docs/assets/bootscope-hud-demo.gif)
 
 ## 核心能力
