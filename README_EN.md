@@ -54,9 +54,12 @@ bootscope version                                # Show packaged -rN version and
 
 ## Compatibility & Installation
 
-- **Target**: `arm64-v8a`, Android 13+ (API 33+).
-- **Root Environment**: Full early HUD (`initrc`), WebUI integration, and conditional rebootless hot installs target **KernelSU / SukiSU-Ultra**. On Magisk / APatch, background collection and `late_native` fallback remain available without `late-fs` early injection; archived run directories can also be analyzed offline on PC using the repository's Python CLI.
-- **Verified Hardware**: Xiaomi (Qualcomm, Android 16, SukiSU-Ultra); Google Pixel 7 Pro (Tensor, Android 17, KernelSU).
+- **Target**: `arm64-v8a` only, Android 13+ (API 33+).
+- **Root Environment**: Full early HUD (`initrc`), WebUI integration, and conditional rebootless hot installs target **KernelSU / SukiSU-Ultra**. On Magisk / APatch (or older builds without `initrc`), background collection and `late_native` fallback remain available without `late-fs` early injection; archived run directories can also be analyzed offline on PC using the repository's Python CLI.
+- **Verified Hardware**: Real-device verification so far covers Xiaomi (Qualcomm, Android 16, SukiSU-Ultra) and Google Pixel 7 Pro (Tensor, Android 17, KernelSU) only.
+- **Compatibility & Testing Limitations**:
+  - **Untested SoCs (including MediaTek)**: MediaTek `/proc/bootprof` parsing is implemented from standard kernel formats and covered by unit tests, **but has not yet been tested on physical MediaTek, Exynos, Kirin, or Unisoc devices**. Vendor kernels also vary in what early nodes remain readable, so bootloader stages may be partial or show `N/A` without impacting userspace profiling.
+  - **OEM `SurfaceFlinger` & Display Differences**: `bootscope early` resolves private `SurfaceFlinger` symbols at runtime via `dlopen`. Heavily customized OEM `libgui.so` builds, multi-display/foldable layouts, or versions below Android 13 may lack early HUD support and fall back cleanly to `late_native` or `none`.
 
 ### Setup & Control
 

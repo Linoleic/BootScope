@@ -54,9 +54,12 @@ bootscope version                                # 查看包版本（-rN）与�
 
 ## 环境兼容与安装
 
-- **系统与架构**：`arm64-v8a`，Android 13+（API 33+）。
-- **Root 环境**：完整能力需要 **KernelSU / SukiSU-Ultra**（用于 `initrc` 早期拉起、管理器 WebUI 与条件免重启热更新）。Magisk / APatch 环境下仍可使用后台采集与 `late_native` 后期回退显示，但不支持 `late-fs` 早期浮层；样本亦可导出到电脑通过仓库内 Python 脚本离线分析。
-- **已实测平台**：小米（Qualcomm，Android 16，SukiSU-Ultra）；Google Pixel 7 Pro（Tensor，Android 17，KernelSU）。
+- **系统与架构**：仅支持 `arm64-v8a`，Android 13+（API 33+）。
+- **Root 环境**：完整能力需要 **KernelSU / SukiSU-Ultra**（用于 `initrc` 早期拉起、管理器 WebUI 与条件免重启热更新）。Magisk / APatch 及早期无 `initrc` 的环境仍可使用后台采集与 `late_native` 后期回退显示，但不支持 `late-fs` 早期浮层；样本亦可导出到电脑通过仓库内 Python 脚本离线分析。
+- **已实测平台**：目前仅在小米（Qualcomm，Android 16，SukiSU-Ultra）与 Google Pixel 7 Pro（Tensor，Android 17，KernelSU）两类设备完成真机全链路验证。
+- **适配与实测局限**：
+  - **未实测芯片平台（含联发科等）**：联发科 `/proc/bootprof` 等 Bootloader/平台解析目前仅依据公开节点格式与单元测试实现，**尚未在联发科、Exynos、麒麟或紫光展锐等实机上做过真机验证**；不同 SoC 或厂商内核对节点权限裁剪不同，可能出现部分阶段缺失或显示 `N/A`（不影响 Android 用户态启动剖析）。
+  - **ROM / `SurfaceFlinger` 与屏幕形态差异**：`bootscope early` 通过 `dlopen` 动态匹配 `SurfaceFlinger` 私有符号并按常规竖/横屏排版；重度魔改 `libgui.so`、折叠屏/异形多屏或 Android 13 以下系统可能无法渲染早期 HUD（会自动退化为 `late_native` 或 `none`）。
 
 ### 安装与开关说明
 

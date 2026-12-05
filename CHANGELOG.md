@@ -5,13 +5,16 @@
 
 ## [Unreleased]
 
+## [v0.5.1]
+
 ### 新增
 
-- 在仓库根目录新增符合 `modules.kernelsu.org` 规范的 `module.yaml` 清单，并在 `tools/ci_release.py` 与单元测试中加入校验。
+- 在仓库根目录新增符合 `modules.kernelsu.org` 规范的 `module.yaml` 清单，并在 `tools/ci_release.py` 与单元测试中加入结构及一致性校验。
 
 ### 变更
 
-- 在中英文 `README` 显著位置补充 `arm64-v8a` / `KernelSU initrc` 运行前提与卸载保留 `/data/adb/bootscope/` 说明，并在 `BUILD` 文档记录模块仓库提交流程。
+- 在中英文 `README` 显著位置补充兼容范围与实测局限说明：明确仅支持 `arm64-v8a` / Android 13+，强调早期 HUD 依赖 KernelSU `initrc`、卸载默认保留 `/data/adb/bootscope/`，并注明联发科（`/proc/bootprof`）等未实测机型尚待真机验证。
+- 在 `BUILD` 与 `BUILD_EN` 文档补充 KernelSU 官方模块仓库提交流程说明。
 
 ## [v0.5.0]
 

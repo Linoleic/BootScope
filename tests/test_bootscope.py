@@ -550,7 +550,7 @@ class PackagingAndModuleTests(unittest.TestCase):
                 packed_prop,
                 r'(?m)^version=' + re.escape(version) + r'-r[1-9]\d*(-local)?$',
             )
-            self.assertIn('versionCode=500', packed_prop)
+            self.assertIn(f"versionCode={build_info['version_code']}", packed_prop)
             bootscope_bin = archive.read('bootscope')
             self.assertEqual(bootscope_bin[:6], b'\x7fELF\x02\x01')
             self.assertEqual(struct.unpack_from('<H', bootscope_bin, 18)[0], 183)
@@ -580,8 +580,8 @@ class PackagingAndModuleTests(unittest.TestCase):
         self.assertIn('BUILD_EN.md', readme_en)
 
         prop_text = (ROOT / 'module' / 'module.prop').read_text(encoding='utf-8')
-        self.assertIn('version=v0.5.0', prop_text)
-        self.assertIn('versionCode=500', prop_text)
+        self.assertRegex(prop_text, r'(?m)^version=v\d+\.\d+\.\d+$')
+        self.assertRegex(prop_text, r'(?m)^versionCode=[1-9]\d*$')
         self.assertIn('author=Linoleic', prop_text)
         self.assertIn('updateJson=https://raw.githubusercontent.com/Linoleic/BootScope/main/update.json', prop_text)
 
